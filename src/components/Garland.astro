@@ -1,0 +1,19 @@
+---
+interface Props {
+  count?: number;
+}
+
+const { count = 18 } = Astro.props;
+const colors = ['warm', 'red', 'green', 'amber', 'warm', 'green', 'red', 'amber'];
+---
+<div class="garland" aria-hidden="true">
+  <svg class="garland__wire" viewBox="0 0 1000 40" preserveAspectRatio="none">
+    <path d="M0 6 Q 27.8 22 55.6 6 T 111 6 T 167 6 T 222 6 T 278 6 T 333 6 T 389 6 T 444 6 T 500 6 T 556 6 T 611 6 T 667 6 T 722 6 T 778 6 T 833 6 T 889 6 T 944 6 T 1000 6" />
+  </svg>
+  {Array.from({ length: count }, (_, i) => (
+    <span
+      class={`garland__bulb garland__bulb--${colors[i % colors.length]}`}
+      style={`--x:${((i + 0.5) / count) * 100}%;--d:${(i % 6) * 0.35}s`}
+    ></span>
+  ))}
+</div>

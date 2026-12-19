@@ -1,0 +1,212 @@
+---
+import Base from '../layouts/Base.astro';
+import DownloadCta from './DownloadCta.astro';
+import Garland from './Garland.astro';
+import Picture from './Picture.astro';
+import { paths, release, urls } from '../data/site';
+import type { Lang } from '../data/site';
+import { strings } from '../i18n/strings';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = strings[lang];
+const pageUrl = new URL(paths.home[lang], urls.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'WinterGlow',
+    url: pageUrl,
+    description: t.meta.homeDescription,
+    inLanguage: lang,
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: `macOS ${release.minimumMacOS}.0 or later`,
+    processorRequirements: 'Apple silicon (arm64)',
+    softwareVersion: release.version,
+    fileSize: '3.2 MB',
+    datePublished: release.date,
+    downloadUrl: urls.download,
+    installUrl: new URL(paths.install[lang], urls.site).href,
+    image: new URL(`/og-${lang}.jpg`, urls.site).href,
+    screenshot: new URL('/media/hero-1920.webp', urls.site).href,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'WinterGlow',
+    url: pageUrl,
+    inLanguage: lang,
+  },
+];
+
+const heroDesktop = [960, 1440, 1920, 2560];
+const heroMobile = [480, 720, 960];
+const heroSizes = '(min-width: 1200px) 1120px, 92vw';
+const mobileSizes = '92vw';
+const set = (name: string, widths: number[], ext: string) => widths.map((w) => `/media/${name}-${w}.${ext} ${w}w`).join(', ');
+const preload = [
+  { srcset: set('hero', heroDesktop, 'avif'), sizes: heroSizes, media: '(min-width: 641px)', type: 'image/avif' },
+  { srcset: set('hero-mobile', heroMobile, 'avif'), sizes: mobileSizes, media: '(max-width: 640px)', type: 'image/avif' },
+];
+
+const features = [
+  { key: 'menubar', data: t.features.menubar, widths: [800, 1200, 1600], w: 2200, h: 380 },
+  { key: 'dock', data: t.features.dock, widths: [800, 1200, 1600], w: 1620, h: 420 },
+  { key: 'snow', data: t.features.snow, widths: [640, 960, 1280], w: 1500, h: 1100 },
+] as const;
+---
+<Base lang={lang} page="home" title={t.meta.homeTitle} description={t.meta.homeDescription} jsonLd={jsonLd} preload={preload}>
+  <section class="hero" aria-labelledby="hero-title">
+    <Garland />
+    <div class="container hero__inner">
+      <p class="eyebrow">
+        <picture>
+          <source type="image/avif" srcset="/media/icon-128.avif" />
+          <img src="/media/icon-128.webp" alt="" width="20" height="20" />
+        </picture>
+        <span>WinterGlow · {t.hero.eyebrow}</span>
+      </p>
+      <h1 id="hero-title" class="hero__title">{t.hero.title}</h1>
+      <p class="hero__lead">{t.hero.lead}</p>
+      <DownloadCta lang={lang} t={t} />
+    </div>
+    <div class="container hero__shot">
+      <div class="device">
+        <div class="device__bar" aria-hidden="true"><span></span><span></span><span></span></div>
+        <picture>
+          <source type="image/avif" media="(max-width: 640px)" srcset={set('hero-mobile', heroMobile, 'avif')} sizes={mobileSizes} width="1806" height="2258" />
+          <source type="image/webp" media="(max-width: 640px)" srcset={set('hero-mobile', heroMobile, 'webp')} sizes={mobileSizes} width="1806" height="2258" />
+          <source type="image/avif" srcset={set('hero', heroDesktop, 'avif')} sizes={heroSizes} />
+          <img
+            class="device__img"
+            src="/media/hero-1440.webp"
+            srcset={set('hero', heroDesktop, 'webp')}
+            sizes={heroSizes}
+            alt={t.hero.imageAlt}
+            width="4096"
+            height="2258"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-title">
+    <div class="container">
+      <header class="section__head" data-reveal>
+        <h2 id="features-title">{t.features.title}</h2>
+        <p>{t.features.lead}</p>
+      </header>
+      <div class="features">
+        {features.map((f) => (
+          <article class:list={['feature', f.key === 'snow' ? 'feature--split' : 'feature--strip']} data-reveal>
+            <div class="feature__media">
+              <Picture name={f.key} widths={[...f.widths]} sizes={f.key === 'snow' ? '(min-width: 1200px) 640px, (min-width: 861px) 54vw, 92vw' : '(min-width: 1200px) 1120px, 92vw'} alt={f.data.alt} width={f.w} height={f.h} />
+            </div>
+            <div class="feature__text">
+              <h3>{f.data.title}</h3>
+              <p>{f.data.text}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--video" aria-labelledby="video-title">
+    <div class="container">
+      <header class="section__head" data-reveal>
+        <h2 id="video-title">{t.video.title}</h2>
+        <p>{t.video.lead}</p>
+      </header>
+      <div
+        class="video"
+        data-video
+        data-reveal
+        data-poster="/media/winterglow-demo-poster.webp"
+        data-webm="/media/winterglow-demo.webm"
+        data-mp4="/media/winterglow-demo.mp4"
+        data-label={t.video.title}
+      >
+        <button type="button" class="video__play" data-video-play aria-label={t.video.play}>
+          <img src="/media/winterglow-demo-poster.webp" alt="" width="1280" height="706" loading="lazy" decoding="async" />
+          <span class="video__button" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.9l10.3-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z" /></svg>
+          </span>
+          <span class="video__duration" aria-hidden="true">{t.video.duration}</span>
+        </button>
+        <noscript>
+          <video class="video__media" controls muted loop playsinline preload="none" poster="/media/winterglow-demo-poster.webp" width="1280" height="706">
+            <source src="/media/winterglow-demo.webm" type="video/webm" />
+            <source src="/media/winterglow-demo.mp4" type="video/mp4" />
+            {t.video.unsupported}
+          </video>
+        </noscript>
+      </div>
+    </div>
+  </section>
+
+  <section id="settings" class="section" aria-labelledby="settings-title">
+    <div class="container">
+      <header class="section__head" data-reveal>
+        <h2 id="settings-title">{t.settings.title}</h2>
+        <p>{t.settings.lead}</p>
+      </header>
+      {(['garlands', 'general'] as const).map((key, i) => {
+        const s = t.settings[key];
+        return (
+          <article class:list={['settings-row', { 'settings-row--flip': i % 2 === 1 }]} data-reveal>
+            <figure class="settings-row__shot">
+              <Picture name={`settings-${key}`} widths={[640, 1024, 1600]} sizes="(min-width: 1000px) 680px, 92vw" alt={s.alt} width={key === 'garlands' ? 2108 : 2126} height={key === 'garlands' ? 1258 : 1268} />
+              <figcaption>{s.caption}</figcaption>
+            </figure>
+            <div class="settings-row__text">
+              <h3>{s.title}</h3>
+              <ul class="checklist">
+                {s.items.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          </article>
+        );
+      })}
+      <div class="cards">
+        <article class="card" data-reveal>
+          <span class="card__icon" aria-hidden="true">❄</span>
+          <h3>{t.menubarApp.title}</h3>
+          <p>{t.menubarApp.text}</p>
+        </article>
+        <article class="card" data-reveal>
+          <span class="card__icon" aria-hidden="true">↻</span>
+          <h3>{t.updates.title}</h3>
+          <p>{t.updates.text}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="section section--download" aria-labelledby="download-title">
+    <div class="container">
+      <div class="download-panel" data-reveal>
+        <picture>
+          <source type="image/avif" srcset="/media/icon-256.avif" />
+          <img class="download-panel__icon" src="/media/icon-256.webp" alt="" width="112" height="112" loading="lazy" decoding="async" />
+        </picture>
+        <h2 id="download-title">{t.download.title}</h2>
+        <p class="download-panel__lead">{t.download.lead}</p>
+        <DownloadCta lang={lang} t={t} counter={false} />
+        <dl class="specs">
+          {t.download.specs.map(([k, v]) => (
+            <div><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+</Base>

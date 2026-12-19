@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import DownloadCta from './DownloadCta.astro';
+import { installGuides } from '../data/install';
+import { paths, urls } from '../data/site';
+import type { Lang } from '../data/site';
+import { strings } from '../i18n/strings';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = strings[lang];
+const g = installGuides[lang];
+const url = (p: string) => new URL(p, urls.site).href;
+const strip = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: g.title,
+    description: t.meta.installDescription,
+    inLanguage: lang,
+    totalTime: 'PT1M',
+    supply: g.need.map((n) => ({ '@type': 'HowToSupply', name: n })),
+    step: g.steps.map((s, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      name: s.title,
+      url: `${url(paths.install[lang])}#step-${i + 1}`,
+      itemListElement: s.items.map((item) => ({ '@type': 'HowToDirection', text: strip(item) })),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'WinterGlow', item: url(paths.home[lang]) },
+      { '@type': 'ListItem', position: 2, name: t.nav.install, item: url(paths.install[lang]) },
+    ],
+  },
+];
+---
+<Base lang={lang} page="install" title={t.meta.installTitle} description={t.meta.installDescription} jsonLd={jsonLd}>
+  <article class="guide">
+    <header class="guide__hero">
+      <div class="container container--narrow">
+        <nav class="breadcrumbs" aria-label={lang === 'ru' ? 'Навигационная цепочка' : 'Breadcrumb'}>
+          <ol>
+            <li><a href={paths.home[lang]}>{t.install.breadcrumbHome}</a></li>
+            <li aria-current="page">{t.nav.install}</li>
+          </ol>
+        </nav>
+        <p class="eyebrow eyebrow--plain">{t.install.eyebrow}</p>
+        <h1>{g.title}</h1>
+        <p class="guide__intro">{g.intro}</p>
+      </div>
+    </header>
+
+    <div class="container container--narrow guide__body">
+      <div class="guide__grid">
+        <section class="panel panel--info" aria-labelledby="why">
+          <h2 id="why">{g.whyTitle}</h2>
+          {g.why.map((p) => <p>{p}</p>)}
+        </section>
+        <section class="panel" aria-labelledby="need">
+          <h2 id="need">{g.needTitle}</h2>
+          <ul class="checklist">
+            {g.need.map((n) => <li>{n}</li>)}
+          </ul>
+        </section>
+      </div>
+
+      <ol class="steps">
+        {g.steps.map((s, i) => (
+          <li class="step" id={`step-${i + 1}`}>
+            <div class="step__num" aria-hidden="true">{i + 1}</div>
+            <div class="step__body">
+              <h2><span class="step__label">{t.install.stepLabel} {i + 1}.</span> {s.title}</h2>
+              <ol class="step__list">
+                {s.items.map((item) => <li set:html={item} />)}
+              </ol>
+              {s.note && <p class="callout callout--warn" set:html={s.note} />}
+              {s.after && <p class="step__after">{s.after}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <section class="panel panel--done" aria-labelledby="done">
+        <h2 id="done"><span aria-hidden="true">✓</span> {g.doneTitle}</h2>
+        {g.done.map((p) => <p>{p}</p>)}
+      </section>
+
+      <section class="trouble" aria-labelledby="trouble">
+        <h2 id="trouble">{g.troubleTitle}</h2>
+        <div class="trouble__list">
+          {g.trouble.map((item) => (
+            <div class="trouble__item">
+              <h3>{item.q}</h3>
+              <p set:html={item.a} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <aside class="panel panel--cta" aria-labelledby="get">
+        <h2 id="get">{t.install.downloadTitle}</h2>
+        <p>{t.install.downloadText}</p>
+        <DownloadCta lang={lang} t={t} counter={false} guide={false} align="start" />
+      </aside>
+    </div>
+  </article>
+</Base>

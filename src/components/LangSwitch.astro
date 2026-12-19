@@ -1,0 +1,28 @@
+---
+import { paths } from '../data/site';
+import type { Lang, PageKey } from '../data/site';
+import type { Strings } from '../i18n/strings';
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  t: Strings;
+}
+
+const { lang, page, t } = Astro.props;
+const langs: Lang[] = ['ru', 'en'];
+---
+<nav class="lang-switch" aria-label={t.lang.label}>
+  {langs.map((l) => (
+    <a
+      href={paths[page][l]}
+      hreflang={l}
+      lang={l}
+      aria-current={l === lang ? 'page' : undefined}
+      title={t.lang[l]}
+    >
+      <span aria-hidden="true">{l.toUpperCase()}</span>
+      <span class="sr-only">{t.lang[l]}</span>
+    </a>
+  ))}
+</nav>

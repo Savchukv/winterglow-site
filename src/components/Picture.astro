@@ -1,0 +1,31 @@
+---
+interface Props {
+  name: string;
+  widths: number[];
+  sizes: string;
+  alt: string;
+  width: number;
+  height: number;
+  eager?: boolean;
+  class?: string;
+}
+
+const { name, widths, sizes, alt, width, height, eager = false, class: className } = Astro.props;
+const srcset = (ext: string) => widths.map((w) => `/media/${name}-${w}.${ext} ${w}w`).join(', ');
+const fallback = `/media/${name}-${widths[Math.min(1, widths.length - 1)]}.webp`;
+---
+<picture>
+  <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
+  <img
+    class={className}
+    src={fallback}
+    srcset={srcset('webp')}
+    sizes={sizes}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding={eager ? 'sync' : 'async'}
+    fetchpriority={eager ? 'high' : undefined}
+  />
+</picture>

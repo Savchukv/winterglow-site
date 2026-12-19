@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>WinterGlow</title>
+    <link>https://winterglow.app/</link>
+    <description>WinterGlow updates</description>
+    <language>en</language>
+    <item>
+      <title>Version 1.0</title>
+      <pubDate>Sat, 19 Dec 2026 16:50:00 +0700</pubDate>
+      <sparkle:version>1</sparkle:version>
+      <sparkle:shortVersionString>1.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <enclosure
+        url="https://github.com/Savchukv/winterglow-site/releases/download/v1.0/WinterGlow.dmg"
+        length="3154688"
+        type="application/octet-stream"
+        sparkle:edSignature="+uiVt0o4DmN07eZ/2+K347LfWEoRrtJ7SVDlh1Eyz2otJgW0VIU5iOf+2fub7hxsBJKYiO0YrRqNSPFOlp0jDw==" />
+    </item>
+  </channel>
+</rss>

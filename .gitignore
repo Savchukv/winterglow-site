@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+*.log
+lighthouse/
+
+# The source screen recording is ~90 MB; keep it locally, publish only the cut clip.
+media-src/*.mov
