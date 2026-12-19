@@ -23,6 +23,7 @@ export const urls = {
   versionedDownload: `https://github.com/${repo}/releases/download/${release.tag}/WinterGlow.dmg`,
   releasesApi: `https://api.github.com/repos/${repo}/releases`,
   appcast: 'https://winterglow.app/appcast.xml',
+  support: 'https://pay.cloudtips.ru/p/42635471',
 } as const;
 
 export type Lang = 'ru' | 'en';

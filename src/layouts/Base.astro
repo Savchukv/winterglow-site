@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import LangSwitch from '../components/LangSwitch.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import SupportLink from '../components/SupportLink.astro';
 import { paths, urls } from '../data/site';
 import type { Lang, PageKey } from '../data/site';
 import { strings } from '../i18n/strings';
@@ -66,7 +67,7 @@ const themeScript = `(()=>{const d=document.documentElement;let t=null;try{t=loc
   </head>
   <body>
     <a class="skip-link" href="#main">{t.skip}</a>
-    <header class="site-header">
+    <header class:list={['site-header', { 'site-header--long-nav': t.nav.support }]}>
       <div class="container site-header__inner">
         <a class="brand" href={home} aria-label={t.nav.home}>
           <picture>
@@ -80,6 +81,7 @@ const themeScript = `(()=>{const d=document.documentElement;let t=null;try{t=loc
             {navLinks.map((l) => (
               <li><a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a></li>
             ))}
+            {t.nav.support && <li><SupportLink label={t.nav.support.label} newTab={t.nav.support.newTab} /></li>}
           </ul>
         </nav>
         <div class="site-header__controls">
@@ -95,6 +97,7 @@ const themeScript = `(()=>{const d=document.documentElement;let t=null;try{t=loc
                   <li><a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a></li>
                 ))}
                 <li><a href={urls.download}>{t.nav.download}</a></li>
+                {t.nav.support && <li><SupportLink label={t.nav.support.label} newTab={t.nav.support.newTab} /></li>}
               </ul>
             </nav>
           </details>
