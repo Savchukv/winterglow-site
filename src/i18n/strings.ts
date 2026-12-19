@@ -190,11 +190,11 @@ const en: Strings = {
   },
   settings: {
     title: 'Make winter your own',
-    lead: 'Settings has four sections: General, Snow, Garlands and Performance.',
+    lead: 'Settings has four sections: General, Snow, Lights and Performance.',
     garlands: {
-      title: 'Garlands',
-      alt: 'WinterGlow Settings, Garlands section: position at the top of the screen and around the Dock, theme, bulb size, spacing, wire sag, brightness, animation mode and speed',
-      caption: 'Garlands section',
+      title: 'Lights',
+      alt: 'WinterGlow Settings, Lights section: position at the top of the screen and around the Dock, theme, bulb size, spacing, wire sag, brightness, animation mode and speed',
+      caption: 'Lights section',
       items: [
         'Position: along the top of the screen and around the Dock',
         'Theme, bulb size, spacing and wire sag',
@@ -204,11 +204,11 @@ const en: Strings = {
     },
     general: {
       title: 'General',
-      alt: 'WinterGlow Settings, General section: language, open at login, switches for snow and garlands, hiding effects over full-screen apps, version 1.0 (1) and update checks',
+      alt: 'WinterGlow Settings, General section: language, open at login, switches for snow and lights, hiding effects over full-screen apps, version 1.0 (1) and update checks',
       caption: 'General section',
       items: [
         'App language and open at login',
-        'Separate switches for snow, the top garland and the Dock garland',
+        'Separate switches for snow, top lights and Dock lights',
         'Hide effects over full-screen apps',
         'Automatic update checks and a reset to defaults',
       ],
