@@ -96,7 +96,7 @@ const themeScript = `(()=>{const d=document.documentElement;let t=null;try{t=loc
                 {navLinks.map((l) => (
                   <li><a href={l.href} aria-current={l.current ? 'page' : undefined}>{l.label}</a></li>
                 ))}
-                <li><a href={urls.download}>{t.nav.download}</a></li>
+                <li><a href={urls.download} data-download>{t.nav.download}</a></li>
                 {t.nav.support && <li><SupportLink label={t.nav.support.label} newTab={t.nav.support.newTab} /></li>}
               </ul>
             </nav>

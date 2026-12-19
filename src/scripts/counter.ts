@@ -4,14 +4,16 @@
 //   total baked into the HTML at build time;
 // - checks /rate_limit first (it doesn't count against the limit) and skips the
 //   releases request when the quota can't cover it, so the browser never logs a 403;
-// - remembers the reset time and doesn't ask again before it.
+// - remembers the reset time and doesn't ask again before it;
+// - after a click on a download button, refetches on the next visit even if the
+//   cache is still fresh (GitHub itself updates download_count with a delay).
 
 import { fetchDownloadTotal } from '../lib/downloads';
 
-interface Cached { total: number; at: number; retryAt?: number }
+interface Cached { total: number; at: number; retryAt?: number; stale?: boolean }
 
 const CACHE_KEY = 'wg-downloads';
-const FRESH_MS = 15 * 60 * 1000;
+const FRESH_MS = 5 * 60 * 1000;
 const RATE_LIMIT_URL = 'https://api.github.com/rate_limit';
 
 function readCache(): Cached | null {
@@ -92,14 +94,14 @@ async function init() {
   if (known) showAll(known.total);
 
   const now = Date.now();
-  if (cached && now - cached.at < FRESH_MS) return;
+  if (cached && !cached.stale && now - cached.at < FRESH_MS) return;
   if (cached?.retryAt && now < cached.retryAt) return;
 
   try {
     // One releases page covers up to 100 releases; ask for headroom of 2.
     const blockedUntil = await quotaBlockedUntil(2);
     if (blockedUntil) {
-      if (known) writeCache({ total: known.total, at: known.at, retryAt: blockedUntil });
+      if (known) writeCache({ total: known.total, at: known.at, retryAt: blockedUntil, stale: cached?.stale });
       return;
     }
     const total = await fetchDownloadTotal(api);
@@ -109,6 +111,15 @@ async function init() {
     /* network or API failure: keep the cached or baked value, or stay hidden */
   }
 }
+
+function markStale() {
+  const cached = readCache();
+  if (cached) writeCache({ ...cached, stale: true });
+}
+
+document.addEventListener('click', (e) => {
+  if ((e.target as Element | null)?.closest?.('[data-download]')) markStale();
+});
 
 const start = () => ('requestIdleCallback' in window ? requestIdleCallback(() => void init(), { timeout: 2000 }) : setTimeout(init, 200));
 if (document.readyState === 'complete') start();
