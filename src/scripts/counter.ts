@@ -1,47 +1,18 @@
 // Total WinterGlow downloads from the public GitHub REST API (no token).
-// Counts .dmg assets of published stable releases; drafts, prereleases and
-// test releases are skipped. Sparkle updates download the same asset, so they
-// are included. The last successful total is cached to respect the
-// 60 requests/hour anonymous rate limit and to survive API outages.
+// Anonymous requests are limited to 60/hour per IP, so the script:
+// - shows the newest known value right away: the localStorage cache or the
+//   total baked into the HTML at build time;
+// - checks /rate_limit first (it doesn't count against the limit) and skips the
+//   releases request when the quota can't cover it, so the browser never logs a 403;
+// - remembers the reset time and doesn't ask again before it.
 
-interface Asset { name: string; download_count: number }
-interface Release { tag_name: string; name: string | null; draft: boolean; prerelease: boolean; assets: Asset[] }
-interface Cached { total: number; at: number }
+import { fetchDownloadTotal } from '../lib/downloads';
+
+interface Cached { total: number; at: number; retryAt?: number }
 
 const CACHE_KEY = 'wg-downloads';
 const FRESH_MS = 15 * 60 * 1000;
-const MAX_PAGES = 10;
-const STABLE_TAG = /^v?\d+(\.\d+){0,3}$/;
-const TEST_NAME = /\b(test|testing|beta|alpha|rc|preview|nightly|draft)\b/i;
-
-export function isStableRelease(r: Release): boolean {
-  return !r.draft && !r.prerelease && STABLE_TAG.test(r.tag_name) && !TEST_NAME.test(`${r.tag_name} ${r.name ?? ''}`);
-}
-
-export function sumDownloads(releases: Release[]): number {
-  return releases
-    .filter(isStableRelease)
-    .flatMap((r) => r.assets)
-    .filter((a) => a.name.toLowerCase().endsWith('.dmg'))
-    .reduce((sum, a) => sum + a.download_count, 0);
-}
-
-function nextLink(header: string | null): string | null {
-  const match = header?.match(/<([^>]+)>;\s*rel="next"/);
-  return match ? match[1] : null;
-}
-
-async function fetchTotal(api: string): Promise<number> {
-  const all: Release[] = [];
-  let url: string | null = `${api}?per_page=100`;
-  for (let page = 0; url && page < MAX_PAGES; page++) {
-    const res: Response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-    all.push(...((await res.json()) as Release[]));
-    url = nextLink(res.headers.get('Link'));
-  }
-  return sumDownloads(all);
-}
+const RATE_LIMIT_URL = 'https://api.github.com/rate_limit';
 
 function readCache(): Cached | null {
   try {
@@ -53,12 +24,21 @@ function readCache(): Cached | null {
   }
 }
 
-function writeCache(total: number) {
+function writeCache(data: Cached) {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ total, at: Date.now() } satisfies Cached));
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
   } catch {
     /* storage unavailable */
   }
+}
+
+/** Returns the reset time (ms) when the anonymous quota can't cover `needed` requests, otherwise null. */
+async function quotaBlockedUntil(needed: number): Promise<number | null> {
+  const res = await fetch(RATE_LIMIT_URL, { headers: { Accept: 'application/vnd.github+json' } });
+  if (!res.ok) return Date.now() + FRESH_MS;
+  const core = ((await res.json()) as { resources?: { core?: { remaining: number; reset: number } } }).resources?.core;
+  if (!core) return Date.now() + FRESH_MS;
+  return core.remaining >= needed ? null : core.reset * 1000;
 }
 
 function render(el: HTMLElement, total: number, animate: boolean) {
@@ -98,24 +78,38 @@ function render(el: HTMLElement, total: number, animate: boolean) {
   requestAnimationFrame(step);
 }
 
-function init() {
+async function init() {
   const els = [...document.querySelectorAll<HTMLElement>('[data-download-count]')];
   if (!els.length) return;
   const api = els[0].dataset.api!;
-  const cached = readCache();
-  if (cached) els.forEach((el) => render(el, cached.total, true));
-  if (cached && Date.now() - cached.at < FRESH_MS) return;
+  const showAll = (total: number) => els.forEach((el) => render(el, total, true));
 
-  fetchTotal(api)
-    .then((total) => {
-      writeCache(total);
-      els.forEach((el) => render(el, total, true));
-    })
-    .catch(() => {
-      /* keep the cached value if there is one; otherwise the counter stays hidden */
-    });
+  const cached = readCache();
+  const baked = Number(els[0].dataset.fallback);
+  const bakedAt = Date.parse(els[0].dataset.fallbackAt ?? '');
+  const bakedKnown = Number.isFinite(baked) && baked > 0 && Number.isFinite(bakedAt);
+  const known = cached && (!bakedKnown || cached.at >= bakedAt) ? cached : bakedKnown ? { total: baked, at: bakedAt } : null;
+  if (known) showAll(known.total);
+
+  const now = Date.now();
+  if (cached && now - cached.at < FRESH_MS) return;
+  if (cached?.retryAt && now < cached.retryAt) return;
+
+  try {
+    // One releases page covers up to 100 releases; ask for headroom of 2.
+    const blockedUntil = await quotaBlockedUntil(2);
+    if (blockedUntil) {
+      if (known) writeCache({ total: known.total, at: known.at, retryAt: blockedUntil });
+      return;
+    }
+    const total = await fetchDownloadTotal(api);
+    writeCache({ total, at: Date.now() });
+    showAll(total);
+  } catch {
+    /* network or API failure: keep the cached or baked value, or stay hidden */
+  }
 }
 
-const start = () => ('requestIdleCallback' in window ? requestIdleCallback(init, { timeout: 2000 }) : setTimeout(init, 200));
+const start = () => ('requestIdleCallback' in window ? requestIdleCallback(() => void init(), { timeout: 2000 }) : setTimeout(init, 200));
 if (document.readyState === 'complete') start();
 else window.addEventListener('load', start, { once: true });

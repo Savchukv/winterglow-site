@@ -2,6 +2,7 @@
 import { paths, release, urls } from '../data/site';
 import type { Lang } from '../data/site';
 import type { Strings } from '../i18n/strings';
+import { getBuildDownloads } from '../lib/build-downloads';
 
 interface Props {
   lang: Lang;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 const { lang, t, align = 'center', counter = true, guide = true } = Astro.props;
+const baked = release.available && counter ? await getBuildDownloads() : null;
 const forms = lang === 'ru'
   ? { one: t.cta.countLabel(1), few: t.cta.countLabel(2), many: t.cta.countLabel(5), other: t.cta.countLabel(1.5) }
   : { one: t.cta.countLabel(1), other: t.cta.countLabel(2) };
@@ -39,6 +41,8 @@ const forms = lang === 'ru'
       data-locale={lang}
       data-forms={JSON.stringify(forms)}
       data-api={urls.releasesApi}
+      data-fallback={baked?.total}
+      data-fallback-at={baked?.at}
       aria-live="polite"
     >
       <span class="cta__count-inner" hidden>

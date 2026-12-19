@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Rebuild regularly so the download total baked into the HTML stays current.
+  schedule:
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -26,6 +29,8 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Verify appcast.xml is published unchanged
         run: cmp public/appcast.xml dist/appcast.xml
       - uses: actions/configure-pages@v6
