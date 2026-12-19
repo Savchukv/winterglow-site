@@ -54,6 +54,17 @@ const preload = [
   { srcset: set('hero-mobile', heroMobile, 'avif'), sizes: mobileSizes, media: '(max-width: 640px)', type: 'image/avif' },
 ];
 
+const settingsShots = {
+  ru: {
+    garlands: { name: 'settings-garlands', width: 2108, height: 1258 },
+    general: { name: 'settings-general', width: 2126, height: 1268 },
+  },
+  en: {
+    garlands: { name: 'settings-lights-en', width: 2110, height: 1256 },
+    general: { name: 'settings-general-en', width: 2112, height: 1254 },
+  },
+} as const;
+
 const features = [
   { key: 'menubar', data: t.features.menubar, widths: [800, 1200, 1600], w: 2200, h: 380 },
   { key: 'dock', data: t.features.dock, widths: [800, 1200, 1600], w: 1620, h: 420 },
@@ -164,7 +175,7 @@ const features = [
         return (
           <article class:list={['settings-row', { 'settings-row--flip': i % 2 === 1 }]} data-reveal>
             <figure class="settings-row__shot">
-              <Picture name={`settings-${key}`} widths={[640, 1024, 1600]} sizes="(min-width: 1000px) 680px, 92vw" alt={s.alt} width={key === 'garlands' ? 2108 : 2126} height={key === 'garlands' ? 1258 : 1268} />
+              <Picture name={settingsShots[lang][key].name} widths={[640, 1024, 1600]} sizes="(min-width: 1000px) 680px, 92vw" alt={s.alt} width={settingsShots[lang][key].width} height={settingsShots[lang][key].height} />
               <figcaption>{s.caption}</figcaption>
             </figure>
             <div class="settings-row__text">

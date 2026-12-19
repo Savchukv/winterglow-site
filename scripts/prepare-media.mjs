@@ -57,6 +57,8 @@ await variants(FRAME, 'snow', [640, 960, 1280], { crop: box(2350, 380, 1500, 110
 // Settings window screenshots (Retina, ~2100 px wide).
 await variants(`${SRC}/settings-garlands-ru.png`, 'settings-garlands', [640, 1024, 1600], { avifQuality: 60, webpQuality: 80 });
 await variants(`${SRC}/settings-general-ru.png`, 'settings-general', [640, 1024, 1600], { avifQuality: 60, webpQuality: 80 });
+await variants(`${SRC}/settings-lights-en.png`, 'settings-lights-en', [640, 1024, 1600], { avifQuality: 60, webpQuality: 80 });
+await variants(`${SRC}/settings-general-en.png`, 'settings-general-en', [640, 1024, 1600], { avifQuality: 60, webpQuality: 80 });
 
 // Video poster.
 await sharp(FRAME).resize({ width: 1280 }).webp({ quality: 70 }).toFile(`${OUT}/winterglow-demo-poster.webp`);
